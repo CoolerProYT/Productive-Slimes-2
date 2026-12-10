@@ -5,14 +5,20 @@ import com.coolerpromc.productiveslimes.block.entity.custom.SlimePenBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
+import java.util.ArrayList;
 import java.util.List;
+
+import org.jspecify.annotations.Nullable;
 
 public class SlimePenScreen extends AbstractContainerScreen<SlimePenMenu> {
     public static final Identifier TEXTURE = Constants.id("textures/gui/container/slime_pen.png");
@@ -33,19 +39,19 @@ public class SlimePenScreen extends AbstractContainerScreen<SlimePenMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 
         int progress = Mth.ceil(this.menu.getProgress() * ARROW_WIDTH);
         if (progress > 0) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos + ARROW_X, this.topPos + ARROW_Y, ARROW_U, ARROW_V, progress, ARROW_HEIGHT, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos + ARROW_X, this.topPos + ARROW_Y, ARROW_U, ARROW_V, progress, ARROW_HEIGHT, 256, 256);
         }
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractLabels(graphics, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        super.extractLabels(graphics);
         Component warning = switch (this.menu.getStatus()) {
             case SlimePenBlockEntity.STATUS_EMPTY -> Component.translatable("gui.productiveslimes.slime_pen.empty");
             case SlimePenBlockEntity.STATUS_FULL -> Component.translatable("gui.productiveslimes.slime_pen.full");
@@ -62,19 +68,41 @@ public class SlimePenScreen extends AbstractContainerScreen<SlimePenMenu> {
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractTooltip(graphics, mouseX, mouseY);
-        if (!this.menu.getCarried().isEmpty()) {
-            return;
+    protected void updateSlotWidgets() {
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : this.menu.slots) {
+            widgets.add(new SlotWidget(slot, this.minecraft, this.imageWidth, this.leftPos, this.topPos,
+                    SlotWidget.defaultTooltipWithCustomEmpty(this.minecraft, this::emptySlotTooltip)));
         }
+        this.setSlotWidgets(widgets);
+    }
 
-        Slot slot = this.hoveredSlot;
-        if (slot != null && !slot.hasItem()) {
-            List<Component> lines = slotHint(slot);
-            if (!lines.isEmpty()) {
-                graphics.setComponentTooltipForNextFrame(this.font, lines, mouseX, mouseY);
+    private @Nullable Tooltip emptySlotTooltip(Slot slot) {
+        if (!this.menu.getCarried().isEmpty()) {
+            return null;
+        }
+        List<Component> lines = slotHint(slot);
+        return lines.isEmpty() ? null : Tooltip.create(joinLines(lines));
+    }
+
+    static Component joinLines(List<Component> lines) {
+        MutableComponent joined = Component.empty();
+        for (int i = 0; i < lines.size(); i++) {
+            if (i > 0) {
+                joined.append("\n");
             }
-        } else if (this.menu.isFed() && this.isHovering(FED_X - 8, FED_Y - 1, 16, 10, mouseX, mouseY)) {
+            joined.append(lines.get(i));
+        }
+        return joined;
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        if (this.menu.getCarried().isEmpty() && this.getHoveredSlot() == null
+                && this.menu.isFed() && this.isHovering(FED_X - 8, FED_Y - 1, 16, 10, mouseX, mouseY)) {
             graphics.setTooltipForNextFrame(this.font, Component.translatable("gui.productiveslimes.slime_pen.fed.tooltip", this.menu.getFedBatches()), mouseX, mouseY);
         }
     }

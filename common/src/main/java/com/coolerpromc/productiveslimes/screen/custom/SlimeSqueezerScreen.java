@@ -4,14 +4,19 @@ import com.coolerpromc.productiveslimes.Constants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
+import java.util.ArrayList;
 import java.util.List;
+
+import org.jspecify.annotations.Nullable;
 
 public class SlimeSqueezerScreen extends AbstractContainerScreen<SlimeSqueezerMenu> {
     public static final Identifier TEXTURE = Constants.id("textures/gui/container/slime_squeezer.png");
@@ -27,22 +32,29 @@ public class SlimeSqueezerScreen extends AbstractContainerScreen<SlimeSqueezerMe
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 
         int progress = Mth.ceil(this.menu.getProgress() * ARROW_WIDTH);
         if (progress > 0) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos + ARROW_X, this.topPos + ARROW_Y, ARROW_U, ARROW_V, progress, ARROW_HEIGHT, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos + ARROW_X, this.topPos + ARROW_Y, ARROW_U, ARROW_V, progress, ARROW_HEIGHT, 256, 256);
         }
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractTooltip(graphics, mouseX, mouseY);
-        Slot slot = this.hoveredSlot;
-        if (slot == null || slot.hasItem() || !this.menu.getCarried().isEmpty()) {
-            return;
+    protected void updateSlotWidgets() {
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : this.menu.slots) {
+            widgets.add(new SlotWidget(slot, this.minecraft, this.imageWidth, this.leftPos, this.topPos,
+                    SlotWidget.defaultTooltipWithCustomEmpty(this.minecraft, this::emptySlotTooltip)));
+        }
+        this.setSlotWidgets(widgets);
+    }
+
+    private @Nullable Tooltip emptySlotTooltip(Slot slot) {
+        if (!this.menu.getCarried().isEmpty()) {
+            return null;
         }
         String key;
         if (slot.index == SlimeSqueezerMenu.INPUT_SLOT) {
@@ -50,9 +62,9 @@ public class SlimeSqueezerScreen extends AbstractContainerScreen<SlimeSqueezerMe
         } else if (slot.index >= SlimeSqueezerMenu.UPGRADE_SLOT_START && slot.index < SlimeSqueezerMenu.UPGRADE_SLOT_END) {
             key = "upgrade";
         } else {
-            return;
+            return null;
         }
         String base = "gui.productiveslimes.slime_squeezer.slot." + key;
-        graphics.setComponentTooltipForNextFrame(this.font, List.of(Component.translatable(base), Component.translatable(base + ".desc").withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
+        return Tooltip.create(SlimePenScreen.joinLines(List.of(Component.translatable(base), Component.translatable(base + ".desc").withStyle(ChatFormatting.GRAY))));
     }
 }

@@ -51,7 +51,7 @@ public class SlimePenRenderer implements BlockEntityRenderer<SlimePenBlockEntity
             return;
         }
 
-        int size = Mth.clamp(SlimeJarItem.getSlimeSize(jar), 1, ProductiveSlime.MAX_SLIME_SIZE);
+        int size = Math.clamp(SlimeJarItem.getSlimeSize(jar), 1, ProductiveSlime.MAX_SLIME_SIZE);
         slime.setSlimeType(type);
         if (slime.getSize() != size) {
             slime.setSize(size, false);

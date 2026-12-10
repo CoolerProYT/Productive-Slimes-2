@@ -16,9 +16,9 @@ public class DataGenerators {
         event.createProvider(ModLanguageProvider::new);
         event.createProvider(ModBlockTagsProvider::new);
         event.createProvider(ModItemTagsProvider::new);
-        event.createWorldRegistryObjects(new RegistrySetBuilder()
+        event.getDefaultPackGenerator().createWorldRegistryObjects(new RegistrySetBuilder()
                 .add(SlimeType.REGISTRY_KEY, ModSlimeTypeProvider::bootstrap));
-        event.createReloadableRegistryObjects(new RegistrySetBuilder()
+        event.getDefaultPackGenerator().createReloadableRegistryObjects(new RegistrySetBuilder()
                 .add(Registries.LOOT_TABLE, ModLootTableProvider.create())
                 .add(Registries.ADVANCEMENT, ModAdvancementProvider.create())
                 .add(ModRecipeProvider.create()));

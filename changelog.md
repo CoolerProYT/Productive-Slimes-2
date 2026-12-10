@@ -1,1 +1,2 @@
-- Full remake for Minecraft 26.3 on Fabric and NeoForge.
+## 26.4.0.0
+- Port to 26.4

@@ -52,11 +52,11 @@ public class SlimePenMenu extends AbstractContainerMenu {
         this.data = data;
         this.access = access;
 
-        this.addSlot(new FilteredSlot(slime, 0, JAR_SLOT_X, JAR_SLOT_Y, 1));
-        this.addSlot(new FilteredSlot(food, 0, FOOD_SLOT_X, FOOD_SLOT_Y, 64));
+        this.addSlot(new FilteredSlot(slime, 0, JAR_SLOT_X, JAR_SLOT_Y, Slot.Section.INPUT, 1));
+        this.addSlot(new FilteredSlot(food, 0, FOOD_SLOT_X, FOOD_SLOT_Y, Slot.Section.SECOND_INPUT, 64));
 
         for (int i = 0; i < SlimePenBlockEntity.UPGRADE_SLOT_COUNT; i++) {
-            this.addSlot(new FilteredSlot(upgrades, i, UPGRADE_SLOT_X, UPGRADE_SLOT_Y + i * 18, 1));
+            this.addSlot(new FilteredSlot(upgrades, i, UPGRADE_SLOT_X, UPGRADE_SLOT_Y + i * 18, Slot.Section.CONTAINER, 1));
         }
 
         for (int row = 0; row < 3; row++) {

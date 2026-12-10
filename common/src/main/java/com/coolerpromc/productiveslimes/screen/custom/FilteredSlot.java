@@ -7,8 +7,8 @@ import net.minecraft.world.item.ItemStack;
 public class FilteredSlot extends Slot {
     private final int maxStackSize;
 
-    public FilteredSlot(Container container, int slot, int x, int y, int maxStackSize) {
-        super(container, slot, x, y);
+    public FilteredSlot(Container container, int slot, int x, int y, Slot.Section section, int maxStackSize) {
+        super(container, slot, x, y, section);
         this.maxStackSize = maxStackSize;
     }
 

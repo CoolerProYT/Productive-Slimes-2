@@ -48,12 +48,12 @@ public class SlimeSqueezerMenu extends AbstractContainerMenu {
         this.data = data;
         this.access = access;
 
-        this.addSlot(new FilteredSlot(input, 0, INPUT_SLOT_X, INPUT_SLOT_Y, 64));
+        this.addSlot(new FilteredSlot(input, 0, INPUT_SLOT_X, INPUT_SLOT_Y, Slot.Section.INPUT, 64));
         for (int i = 0; i < SlimeSqueezerBlockEntity.OUTPUT_SLOT_COUNT; i++) {
             this.addSlot(new OutputSlot(output, i, OUTPUT_SLOT_X + i * 18, OUTPUT_SLOT_Y));
         }
         for (int i = 0; i < SlimeSqueezerBlockEntity.UPGRADE_SLOT_COUNT; i++) {
-            this.addSlot(new FilteredSlot(upgrades, i, UPGRADE_SLOT_X, UPGRADE_SLOT_Y + i * 18, 1));
+            this.addSlot(new FilteredSlot(upgrades, i, UPGRADE_SLOT_X, UPGRADE_SLOT_Y + i * 18, Slot.Section.CONTAINER, 1));
         }
 
         MenuUtil.addPlayerInventory(this::addSlot, playerInventory, INVENTORY_Y);
